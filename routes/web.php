@@ -31,6 +31,10 @@ Route::get('/compare', [Site\CompareController::class, 'index'])->name('compare.
 Route::post('/compare/{property}', [Site\CompareController::class, 'toggle'])->name('compare.toggle');
 Route::delete('/compare', [Site\CompareController::class, 'clear'])->name('compare.clear');
 
+// Public, read-only listings as JSON for Terra AI on www.terra.rw (called server to server).
+Route::get('/api/listings', [Site\PropertyController::class, 'listings'])
+    ->withoutMiddleware('web')->middleware('throttle:120,1')->name('api.listings');
+
 /*
 |--------------------------------------------------------------------------
 | Shared authenticated routes

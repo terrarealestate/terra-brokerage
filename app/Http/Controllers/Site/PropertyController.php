@@ -32,6 +32,33 @@ class PropertyController extends Controller
         return view('site.properties.index', compact('properties', 'filters', 'sort', 'view', 'markers'));
     }
 
+    /** GET /api/listings: published listings only, same filters as the public search page. */
+    public function listings(Request $request)
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'string', 'max:40'],
+            'purpose' => ['nullable', 'in:sale,rent'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+            'bedrooms' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        return ['data' => Property::published()->with('images')->filter($filters)->latest()->take(50)->get()->map(fn (Property $p) => [
+            'id' => $p->id,
+            'title' => $p->title,
+            'url' => route('properties.show', $p),
+            'image' => $p->cover_image || $p->images->isNotEmpty() ? $p->cover_url : null, // no placeholder photos
+            'purpose' => $p->purpose,
+            'type' => $p->type,
+            'location' => $p->location_label,
+            'district' => $p->district,
+            'price' => (float) $p->price,
+            'bedrooms' => $p->bedrooms,
+        ])];
+    }
+
     public function show(Property $property)
     {
         abort_unless($property->status === 'approved' || auth()->user()?->isAdmin()
