@@ -66,10 +66,9 @@
                 <x-logo variant="light" :size="40" class="mb-3" />
                 <p class="mt-3 mb-4" style="max-width:340px">{{ setting('site_tagline', 'Trusted real-estate brokerage connecting buyers, sellers, agents and independent partners across Rwanda.') }}</p>
                 <div class="social d-flex gap-2">
-                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
-                    <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                    <a href="https://www.instagram.com/terraltd.rd" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="https://www.linkedin.com/in/terra-ltd-1842403b7" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    @if ($wa = whatsapp_url(setting('company_phone')))<a href="{{ $wa }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>@endif
                 </div>
             </div>
             <div class="col-6 col-lg-2">

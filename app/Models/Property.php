@@ -129,6 +129,14 @@ class Property extends Model
         return $this->agent ?? $this->partner;
     }
 
+    /** Chat about this listing with its agent or partner, or with the Terra office when it has none. */
+    public function getWhatsappUrlAttribute(): ?string
+    {
+        $text = "Hello, I'm interested in {$this->title} ({$this->reference}), {$this->price_label}: ".route('properties.show', $this);
+
+        return whatsapp_url($this->contact_person?->phone, $text) ?? whatsapp_url(setting('company_phone'), $text);
+    }
+
     public function hasExactLocation(): bool
     {
         return $this->latitude !== null && $this->longitude !== null;

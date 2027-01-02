@@ -54,6 +54,7 @@
     </div>
 </section>
 
+@if ($featured->isNotEmpty())
 <section class="section">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
@@ -61,14 +62,25 @@
             <a href="{{ route('properties.index') }}" class="btn btn-outline-primary">View all listings <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="row g-4">
-            @forelse ($featured as $property)
-                <div class="col-md-6 col-lg-4"><x-property-card :property="$property" /></div>
-            @empty
-                <div class="col-12"><div class="card"><x-empty icon="buildings" title="No listings yet" /></div></div>
-            @endforelse
+            @foreach ($featured as $property)<div class="col-md-6 col-lg-4"><x-property-card :property="$property" /></div>@endforeach
         </div>
     </div>
 </section>
+@endif
+
+@if ($latest->isNotEmpty())
+<section class="section {{ $featured->isNotEmpty() ? 'pt-0' : '' }}">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+            <div><div class="eyebrow">Just added</div><h2 class="section-title mb-0">Latest listings</h2></div>
+            <a href="{{ route('properties.index') }}" class="btn btn-outline-primary">View all listings <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach ($latest as $property)<div class="col-md-6 col-lg-4"><x-property-card :property="$property" /></div>@endforeach
+        </div>
+    </div>
+</section>
+@endif
 
 <section class="section bg-surface">
     <div class="container">
@@ -110,20 +122,6 @@
         </div>
     </div>
 </section>
-
-@if ($latestRent->isNotEmpty())
-<section class="section bg-surface">
-    <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
-            <div><div class="eyebrow">Move in soon</div><h2 class="section-title mb-0">Latest rentals</h2></div>
-            <a href="{{ route('properties.index', ['purpose' => 'rent']) }}" class="btn btn-outline-primary">All rentals <i class="bi bi-arrow-right"></i></a>
-        </div>
-        <div class="row g-4">
-            @foreach ($latestRent as $property)<div class="col-md-6 col-lg-4"><x-property-card :property="$property" /></div>@endforeach
-        </div>
-    </div>
-</section>
-@endif
 
 @if ($agents->isNotEmpty())
 <section class="section">

@@ -16,7 +16,7 @@
         <div class="d-grid gap-2 small">
             <a href="tel:{{ $owner->phone }}" class="text-decoration-none"><i class="bi bi-telephone me-2 text-terra"></i>{{ $owner->phone }}</a>
             @if ($owner->alt_phone)<div><i class="bi bi-telephone-plus me-2 text-terra"></i>{{ $owner->alt_phone }}</div>@endif
-            <a href="https://wa.me/{{ preg_replace('/\D/', '', $owner->phone) }}" target="_blank" class="text-decoration-none"><i class="bi bi-whatsapp me-2 text-success"></i>WhatsApp</a>
+            <a href="{{ whatsapp_url($owner->phone) }}" target="_blank" class="text-decoration-none"><i class="bi bi-whatsapp me-2 text-success"></i>WhatsApp</a>
             @if ($owner->email)<a href="mailto:{{ $owner->email }}" class="text-decoration-none"><i class="bi bi-envelope me-2 text-terra"></i>{{ $owner->email }}</a>@endif
             @if ($owner->national_id)<div><i class="bi bi-credit-card-2-front me-2 text-terra"></i>ID {{ $owner->national_id }}</div>@endif
             @if ($owner->address)<div><i class="bi bi-geo-alt me-2 text-terra"></i>{{ $owner->address }}</div>@endif

@@ -16,13 +16,10 @@ class HomeController extends Controller
     public function index()
     {
         $featured = Property::published()->with('images')->where('is_featured', true)->latest()->take(6)->get();
-        if ($featured->count() < 3) {
-            $featured = Property::published()->with('images')->latest()->take(6)->get();
-        }
 
         return view('site.home', [
             'featured' => $featured,
-            'latestRent' => Property::published()->with('images')->where('purpose', 'rent')->latest()->take(3)->get(),
+            'latest' => Property::published()->with('images')->whereKeyNot($featured->modelKeys())->latest()->take(6)->get(),
             'agents' => User::role('agent')->active()->whereNull('partner_id')->withCount(['agentTransactions as deals' => fn ($q) => $q->where('status', 'completed')])->orderByDesc('deals')->take(4)->get(),
             'typeCounts' => Property::published()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
             'stats' => [

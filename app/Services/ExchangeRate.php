@@ -38,7 +38,7 @@ class ExchangeRate
     /** Called after a page was sent. At most one try per hour, and none once today's rate is in. */
     public static function refreshIfDue(): void
     {
-        if (! config('services.exchange_rate.enabled') || ! static::isLive() || static::updatedAt()?->gt(now()->subDay())) {
+        if (! config('services.exchange_rate.enabled', true) || ! static::isLive() || static::updatedAt()?->gt(now()->subDay())) {
             return;
         }
         if (cache()->add('usd_rate_try', true, now()->addHour())) {

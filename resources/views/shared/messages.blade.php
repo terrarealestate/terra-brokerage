@@ -54,7 +54,7 @@
                 </div>
                 @if ($other?->phone)
                     <a href="tel:{{ preg_replace('/\s+/', '', $other->phone) }}" class="btn btn-light icon-btn" title="Call"><i class="bi bi-telephone"></i></a>
-                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', $other->phone) }}" target="_blank" rel="noopener" class="btn btn-light icon-btn" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                    <a href="{{ whatsapp_url($other->phone) }}" target="_blank" rel="noopener" class="btn btn-light icon-btn" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
                 @endif
             </header>
             @if ($active->property)

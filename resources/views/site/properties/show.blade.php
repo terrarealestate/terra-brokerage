@@ -25,6 +25,7 @@
                 @if ($property->isInUsd())<div class="small text-muted">about {{ money($property->price) }}</div>@endif
                 <div class="small text-muted">Ref: {{ $property->reference }} · {{ number_format($property->views) }} views</div>
                 <div class="d-flex flex-wrap gap-2 justify-content-lg-end mt-2">
+                    @if ($property->whatsapp_url)<a href="{{ $property->whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success btn-sm"><i class="bi bi-whatsapp"></i> WhatsApp</a>@endif
                     @if ($property->status === 'approved')
                         <form method="POST" action="{{ route('compare.toggle', $property) }}">@csrf
                             <button class="btn btn-light btn-sm {{ $inCompare ? 'active' : '' }}"><i class="bi bi-layout-three-columns"></i> {{ $inCompare ? 'In comparison' : 'Compare' }}</button>
@@ -152,7 +153,6 @@
                                 <div class="d-flex gap-2 mt-3">
                                     @if ($contact->phone)
                                         <a href="tel:{{ preg_replace('/\s+/', '', $contact->phone) }}" class="btn btn-light btn-sm flex-fill"><i class="bi bi-telephone"></i> Call</a>
-                                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', $contact->phone) }}?text={{ urlencode('Hello, I\'m interested in '.$property->title.' ('.$property->reference.') — '.url()->current()) }}" target="_blank" rel="noopener" class="btn btn-light btn-sm flex-fill"><i class="bi bi-whatsapp text-success"></i> WhatsApp</a>
                                     @endif
                                     @if ($user?->isClient() && $property->status === 'approved')
                                         <form method="POST" action="{{ route('messages.start') }}" class="flex-fill d-grid">@csrf<input type="hidden" name="property_id" value="{{ $property->id }}"><button class="btn btn-primary btn-sm"><i class="bi bi-chat-left-text"></i> Message</button></form>
@@ -179,6 +179,10 @@
                     <div class="card">
                         <div class="card-header"><i class="bi bi-chat-dots me-1"></i> Ask about this property</div>
                         <div class="card-body">
+                            @if ($property->whatsapp_url)
+                                <a href="{{ $property->whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success w-100"><i class="bi bi-whatsapp me-1"></i> Chat on WhatsApp</a>
+                                <div class="text-center small text-muted my-2">or send a message by email</div>
+                            @endif
                             @if ($errors->any())<div class="alert alert-danger small">{{ $errors->first() }}</div>@endif
                             <form method="POST" action="{{ route('properties.inquire', $property) }}">@csrf
                                 <input name="name" class="form-control mb-2" placeholder="Full name" value="{{ old('name', $user?->name) }}" required>

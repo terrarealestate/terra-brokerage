@@ -10,5 +10,7 @@ deployment:
     - /bin/cp public/uploads/.htaccess $WEBROOT/public/uploads/
     - /bin/cp public/uploads/transaction-documents/.htaccess $WEBROOT/public/uploads/transaction-documents/
     - /bin/cp public/favicon.ico public/favicon.svg public/no-photo.svg public/robots.txt $WEBROOT/
+    - /bin/mkdir -p $WEBROOT/images
+    - /bin/cp public/images/logo.png public/images/logo-light.png $WEBROOT/images/
     - /bin/cp -R public/build/assets $WEBROOT/build/
     - /bin/cp public/build/manifest.json $WEBROOT/build/

@@ -33,7 +33,7 @@
                     @if ($agent->phone)
                         <div class="d-flex gap-2 mt-3">
                             <a href="tel:{{ preg_replace('/\s+/', '', $agent->phone) }}" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-telephone"></i> Call</a>
-                            <a href="https://wa.me/{{ preg_replace('/\D+/', '', $agent->phone) }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                            <a href="{{ whatsapp_url($agent->phone) }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-whatsapp"></i> WhatsApp</a>
                         </div>
                     @endif
                 </div>

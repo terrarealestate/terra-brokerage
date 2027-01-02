@@ -88,7 +88,7 @@
                 </div>
                 <div class="d-flex gap-2 mb-3">
                     <a href="tel:{{ preg_replace('/\s+/', '', $lead->phone) }}" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-telephone"></i> Call</a>
-                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', $lead->phone) }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                    <a href="{{ whatsapp_url($lead->phone) }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-whatsapp"></i> WhatsApp</a>
                     @if ($lead->email)<a href="mailto:{{ $lead->email }}" class="btn btn-light btn-sm"><i class="bi bi-envelope"></i></a>@endif
                 </div>
                 @if ($lead->client_id && ! $me->isAdmin())

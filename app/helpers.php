@@ -100,6 +100,19 @@ if (! function_exists('short_money')) {
     }
 }
 
+if (! function_exists('whatsapp_url')) {
+    /** WhatsApp chat link. Local numbers (0788…) get the Rwandan code; null when the number can't work. */
+    function whatsapp_url(?string $phone, ?string $text = null): ?string
+    {
+        $n = preg_replace('/^00/', '', preg_replace('/\D+/', '', (string) $phone));
+        if (preg_match('/^0?(7\d{8})$/', $n, $m)) {
+            $n = '250'.$m[1];
+        }
+
+        return strlen($n) < 10 ? null : 'https://wa.me/'.$n.($text ? '?text='.rawurlencode($text) : '');
+    }
+}
+
 if (! function_exists('status_color')) {
     function status_color(?string $status): string
     {
