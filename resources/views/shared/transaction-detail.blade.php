@@ -37,7 +37,7 @@
                 <div class="flex-grow-1">
                     <div class="fw-bold">{{ $transaction->property->title }}</div>
                     <div class="small text-muted">{{ $transaction->property->location_label }} · {{ $transaction->property->reference }}</div>
-                    <div class="small mt-1">{{ label($transaction->type) }} · Asking {{ money($transaction->property->price) }}</div>
+                    <div class="small mt-1">{{ label($transaction->type) }} · Asking {{ $transaction->property->asking_price }}</div>
                 </div>
                 <div class="text-end">
                     <div class="small text-muted">Deal value</div>

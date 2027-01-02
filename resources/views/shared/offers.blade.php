@@ -14,7 +14,7 @@
                 <tr>
                     <td class="small"><div class="fw-semibold">{{ $o->property->title }}</div><div class="text-muted">{{ $o->property->reference }} · {{ $o->created_at->diffForHumans() }}</div></td>
                     <td class="small"><div class="fw-semibold">{{ $o->client->name }}</div><div class="text-muted">{{ $o->client->phone }}</div></td>
-                    <td class="small">{{ money($o->property->price) }}</td>
+                    <td class="small">{{ $o->property->asking_price }}</td>
                     <td><div class="fw-semibold">{{ money($o->amount) }}</div><div class="small {{ $diff < 0 ? 'text-danger' : 'text-success' }}">{{ $diff > 0 ? '+' : '' }}{{ $diff }}%</div>@if ($o->message)<div class="small text-muted fst-italic">“{{ \Illuminate\Support\Str::limit($o->message, 60) }}”</div>@endif</td>
                     <td class="small">{{ label($o->payment_method) }}</td>
                     <td><x-status :value="$o->status" />@if ($o->status === 'countered')<div class="small">Counter: {{ money($o->counter_amount) }}</div>@endif</td>
@@ -22,7 +22,7 @@
                         @if ($o->status === 'pending')
                             <form method="POST" action="{{ route($p.'.offers.respond', $o) }}" class="d-grid gap-1">@csrf @method('PATCH')
                                 <input name="response_note" class="form-control form-control-sm" placeholder="Note to client (optional)">
-                                <div class="input-group input-group-sm"><input type="number" name="counter_amount" class="form-control" placeholder="Counter amount"><button name="action" value="counter" class="btn btn-outline-info">Counter</button></div>
+                                <div class="input-group input-group-sm"><input type="number" name="counter_amount" class="form-control" placeholder="Counter amount (RWF)"><button name="action" value="counter" class="btn btn-outline-info">Counter</button></div>
                                 <div class="d-flex gap-1"><button name="action" value="accept" class="btn btn-sm btn-primary flex-fill" onclick="return confirm('Accept this offer and open a transaction?')">Accept</button><button name="action" value="reject" class="btn btn-sm btn-outline-danger flex-fill">Reject</button></div>
                             </form>
                         @elseif ($o->transaction)

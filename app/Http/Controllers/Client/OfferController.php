@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Offer;
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class OfferController extends Controller
 {
@@ -22,9 +23,16 @@ class OfferController extends Controller
 
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
+            'currency' => ['nullable', Rule::in(Property::CURRENCIES)],
             'payment_method' => ['required', 'in:cash,mortgage,installments'],
             'message' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        // Offers and deals are kept in RWF.
+        if (($data['currency'] ?? 'RWF') === 'USD') {
+            $data['amount'] = Property::usdToRwf($data['amount']);
+        }
+        unset($data['currency']);
 
         $hasOpen = $request->user()->clientOffers()->where('property_id', $property->id)->whereIn('status', ['pending', 'countered'])->exists();
         if ($hasOpen) {

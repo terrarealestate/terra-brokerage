@@ -69,7 +69,7 @@
                 @forelse ($offers as $o)
                     <a href="{{ route('agent.offers.index') }}" class="list-group-item list-group-item-action">
                         <div class="fw-semibold small">{{ money($o->amount) }} <span class="text-muted fw-normal">from {{ $o->client->name }}</span></div>
-                        <div class="small text-muted">{{ $o->property->title }} (asking {{ short_money($o->property->price) }})</div>
+                        <div class="small text-muted">{{ $o->property->title }} (asking {{ $o->property->isInUsd() ? $o->property->asking_price : short_money($o->property->price) }})</div>
                     </a>
                 @empty
                     <x-empty icon="cash-coin" title="No pending offers" />

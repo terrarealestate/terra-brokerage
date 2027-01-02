@@ -19,6 +19,7 @@ class PropertyService
             'type' => ['required', Rule::in(Property::TYPES)],
             'purpose' => ['required', Rule::in(Property::PURPOSES)],
             'price' => ['required', 'numeric', 'min:1'],
+            'currency' => ['nullable', Rule::in(Property::CURRENCIES)],
             'district' => ['required', 'string', 'max:80'],
             'sector' => ['nullable', 'string', 'max:80'],
             'address' => ['nullable', 'string', 'max:160'],
@@ -89,7 +90,10 @@ class PropertyService
                 $ownerId = $owner->id;
             }
 
-            $attrs = collect($data)->except(['owner', 'owner_id', 'images'])->all();
+            $attrs = collect($data)->except(['owner', 'owner_id', 'images', 'currency'])->all();
+            $inUsd = ($data['currency'] ?? 'RWF') === 'USD';
+            $attrs['price_usd'] = $inUsd ? $data['price'] : null;
+            $attrs['price'] = $inUsd ? Property::usdToRwf($data['price']) : $data['price'];
             $attrs['features'] = $data['features'] ?? [];
             $attrs['owner_id'] = $ownerId;
 

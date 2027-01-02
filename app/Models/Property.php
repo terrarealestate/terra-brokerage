@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Property extends Model
 {
     public const TYPES = ['house', 'apartment', 'villa', 'land', 'commercial', 'office'];
     public const PURPOSES = ['sale', 'rent'];
+    public const CURRENCIES = ['RWF', 'USD'];
     public const STATUSES = ['draft', 'pending', 'approved', 'rejected', 'sold', 'rented'];
     public const DISTRICTS = ['Gasabo', 'Kicukiro', 'Nyarugenge', 'Bugesera', 'Rwamagana', 'Musanze', 'Rubavu', 'Huye', 'Muhanga', 'Kayonza'];
     public const FEATURES = ['Parking', 'Garden', 'Swimming Pool', 'Security', 'Furnished', 'Balcony', 'Water Tank', 'Solar Power', 'Generator', 'Gym', 'Elevator', 'CCTV', 'Servant Quarter', 'Fiber Internet'];
@@ -27,7 +29,8 @@ class Property extends Model
         'features' => 'array',
         'is_featured' => 'boolean',
         'approved_at' => 'datetime',
-        'price' => 'decimal:2',
+        'price' => 'decimal:2', // always RWF
+        'price_usd' => 'decimal:2', // set when the listing is priced in dollars
         'commission_rate' => 'decimal:2',
         'latitude' => 'float',
         'longitude' => 'float',
@@ -76,7 +79,7 @@ class Property extends Model
     {
         $path = $this->cover_image ?: $this->images->first()?->path;
         if (! $path) {
-            return 'https://picsum.photos/seed/terra'.$this->id.'/800/560';
+            return asset('no-photo.svg');
         }
 
         return upload_url($path);
@@ -84,7 +87,35 @@ class Property extends Model
 
     public function getPriceLabelAttribute(): string
     {
-        return money($this->price).($this->purpose === 'rent' ? ' /month' : '');
+        return ($this->isInUsd() ? money($this->price_usd, 'USD') : money($this->price)).($this->purpose === 'rent' ? ' /month' : '');
+    }
+
+    /** For offers and deals, which are kept in RWF: shows both amounts for a dollar listing. */
+    public function getAskingPriceAttribute(): string
+    {
+        return $this->isInUsd() ? money($this->price_usd, 'USD').' (about '.money($this->price).')' : money($this->price);
+    }
+
+    public function isInUsd(): bool
+    {
+        return $this->price_usd !== null;
+    }
+
+    /** RWF for 1 US dollar: live (see ExchangeRate) or fixed by admin in System settings. */
+    public static function usdRate(): float
+    {
+        return (float) setting('usd_rate', 1470) ?: 1470;
+    }
+
+    public static function usdToRwf($amount): float
+    {
+        return round((float) $amount * static::usdRate());
+    }
+
+    /** Called when the rate changes: the dollar prices stay, their RWF value follows. */
+    public static function refreshUsdPrices(): void
+    {
+        static::whereNotNull('price_usd')->toBase()->update(['price' => DB::raw('ROUND(price_usd * '.static::usdRate().')')]);
     }
 
     public function getLocationLabelAttribute(): string
@@ -128,7 +159,7 @@ class Property extends Model
 
         return $pt ? [
             'lat' => $pt[0], 'lng' => $pt[1], 'exact' => $pt[2],
-            'title' => $this->title, 'price' => $this->price_label, 'short' => short_money($this->price),
+            'title' => $this->title, 'price' => $this->price_label, 'short' => $this->isInUsd() ? '$'.short_money($this->price_usd) : short_money($this->price),
             'url' => route('properties.show', $this), 'img' => $this->cover_url,
             'meta' => trim(label($this->type).' · '.$this->location_label, ' ·'), 'purpose' => $this->purpose,
         ] : null;

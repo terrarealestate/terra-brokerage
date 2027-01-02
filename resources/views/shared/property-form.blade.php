@@ -20,7 +20,12 @@
                     <div class="col-12"><label class="form-label">Title *</label><input name="title" class="form-control" value="{{ old('title', $property->title) }}" placeholder="e.g. Modern 4-bedroom villa with garden in Kibagabaga" required></div>
                     <div class="col-md-4"><label class="form-label">Purpose *</label><select name="purpose" class="form-select">@foreach (\App\Models\Property::PURPOSES as $v)<option value="{{ $v }}" @selected(old('purpose', $property->purpose) === $v)>For {{ $v }}</option>@endforeach</select></div>
                     <div class="col-md-4"><label class="form-label">Type *</label><select name="type" class="form-select">@foreach (\App\Models\Property::TYPES as $v)<option value="{{ $v }}" @selected(old('type', $property->type) === $v)>{{ label($v) }}</option>@endforeach</select></div>
-                    <div class="col-md-4"><label class="form-label">Price (RWF) *</label><input type="number" name="price" class="form-control" value="{{ old('price', $property->price ? (int) $property->price : '') }}" required><div class="form-text">Monthly rent for rentals.</div></div>
+                    <div class="col-md-4"><label class="form-label" for="price">Price *</label>
+                        <div class="input-group">
+                            <select name="currency" class="form-select flex-grow-0 w-auto" aria-label="Currency">@foreach (\App\Models\Property::CURRENCIES as $v)<option @selected(old('currency', $property->isInUsd() ? 'USD' : 'RWF') === $v)>{{ $v }}</option>@endforeach</select>
+                            <input type="number" id="price" name="price" class="form-control" value="{{ old('price', ($amount = $property->price_usd ?? $property->price) ? (int) $amount : '') }}" required>
+                        </div>
+                        <div class="form-text">Monthly rent for rentals. Visitors see the currency you choose.</div></div>
                     <div class="col-12"><label class="form-label">Description *</label><textarea name="description" rows="5" class="form-control" required>{{ old('description', $property->description) }}</textarea></div>
                 </div>
             </div>

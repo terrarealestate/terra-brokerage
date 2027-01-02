@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Property;
 use App\Models\Setting;
+use App\Services\ExchangeRate;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -16,6 +18,8 @@ class SettingController extends Controller
             'company_phone' => ['Contact phone', 'text', '+250 788 000 000'],
             'company_address' => ['Office address', 'text', 'KG 7 Ave, Kigali, Rwanda'],
             'currency' => ['Currency code', 'text', 'RWF'],
+            'usd_rate_mode' => ['US dollar rate', 'select', 'live', ['live' => 'Live rate, updated every day', 'fixed' => 'Fixed rate, typed here']],
+            'usd_rate' => ['RWF for 1 US dollar', 'number', '1470'],
         ],
         'Commissions' => [
             'default_commission' => ['Default listing commission (%)', 'number', '5'],
@@ -44,8 +48,24 @@ class SettingController extends Controller
                 $rules[$key] = $type === 'number' ? ['sometimes', 'required', 'numeric', 'between:0,100'] : ['nullable', 'string', 'max:500'];
             }
         }
-        foreach ($request->validate($rules) as $key => $value) {
+        $rules['usd_rate'] = ['sometimes', 'required', 'numeric', 'between:100,100000']; // not a percentage
+        $rules['usd_rate_mode'] = ['sometimes', 'required', 'in:live,fixed'];
+        $data = $request->validate($rules);
+
+        $wasLive = ExchangeRate::isLive();
+        $live = ($data['usd_rate_mode'] ?? ($wasLive ? 'live' : 'fixed')) === 'live';
+        if ($live) {
+            unset($data['usd_rate']); // an old open page must not overwrite today's rate
+        }
+        foreach ($data as $key => $value) {
             Setting::put($key, $value);
+        }
+
+        if (! $live) {
+            Setting::put('usd_rate_updated_at', null);
+            Property::refreshUsdPrices();
+        } elseif (! $wasLive && ! ExchangeRate::refresh()) {
+            return back()->with('success', 'Settings saved. The live dollar rate could not be loaded right now, so the last rate stays in use. It will be tried again automatically.');
         }
 
         return back()->with('success', 'Settings saved.');

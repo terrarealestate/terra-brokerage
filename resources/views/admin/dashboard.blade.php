@@ -30,7 +30,7 @@
                 @forelse ($pendingProperties as $p)
                     <div class="list-group-item d-flex gap-3 align-items-center">
                         <img src="{{ $p->cover_url }}" class="thumb" alt="">
-                        <div class="flex-grow-1 min-w-0"><div class="small fw-semibold text-truncate">{{ $p->title }}</div><div class="small text-muted">{{ money($p->price) }} · by {{ $p->submitter?->name }} · {{ $p->created_at->diffForHumans() }}</div></div>
+                        <div class="flex-grow-1 min-w-0"><div class="small fw-semibold text-truncate">{{ $p->title }}</div><div class="small text-muted">{{ $p->asking_price }} · by {{ $p->submitter?->name }} · {{ $p->created_at->diffForHumans() }}</div></div>
                         <form method="POST" action="{{ route('admin.properties.approve', $p) }}">@csrf @method('PATCH')<button class="btn btn-sm btn-primary">Approve</button></form>
                     </div>
                 @empty

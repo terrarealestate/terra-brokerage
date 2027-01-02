@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Daily USD rate from the internet. Off in tests.
+    'exchange_rate' => [
+        'enabled' => env('EXCHANGE_RATE_ENABLED', true),
+    ],
+
 ];

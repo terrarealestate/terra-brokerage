@@ -22,6 +22,7 @@
             </div>
             <div class="text-lg-end">
                 <div class="fs-2 fw-bold text-terra" style="font-family:var(--font-display)">{{ $property->price_label }}</div>
+                @if ($property->isInUsd())<div class="small text-muted">about {{ money($property->price) }}</div>@endif
                 <div class="small text-muted">Ref: {{ $property->reference }} · {{ number_format($property->views) }} views</div>
                 <div class="d-flex flex-wrap gap-2 justify-content-lg-end mt-2">
                     @if ($property->status === 'approved')
@@ -212,8 +213,9 @@
         <div class="modal-header"><h5 class="modal-title">Make an offer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body">
             <p class="small text-muted">Asking price: <strong>{{ $property->price_label }}</strong></p>
-            <label class="form-label">Your offer (RWF)</label>
-            <input type="number" name="amount" class="form-control mb-3" value="{{ (int) $property->price }}" min="1" required>
+            <label class="form-label">Your offer ({{ $property->isInUsd() ? 'USD' : 'RWF' }})</label>
+            <input type="hidden" name="currency" value="{{ $property->isInUsd() ? 'USD' : 'RWF' }}">
+            <input type="number" name="amount" class="form-control mb-3" value="{{ (int) ($property->price_usd ?? $property->price) }}" min="1" required>
             <label class="form-label">Payment method</label>
             <select name="payment_method" class="form-select mb-3"><option value="cash">Cash</option><option value="mortgage">Mortgage / bank loan</option><option value="installments">Installments</option></select>
             <label class="form-label">Message (optional)</label>

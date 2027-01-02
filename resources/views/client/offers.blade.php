@@ -11,7 +11,7 @@
             @forelse ($offers as $o)
                 <tr>
                     <td><div class="d-flex gap-2 align-items-center"><img src="{{ $o->property->cover_url }}" class="thumb" alt=""><div><a href="{{ route('properties.show', $o->property) }}" class="fw-semibold text-dark">{{ $o->property->title }}</a><div class="small text-muted">{{ $o->created_at->format('d M Y') }}</div></div></div></td>
-                    <td class="small">{{ money($o->property->price) }}</td>
+                    <td class="small">{{ $o->property->asking_price }}</td>
                     <td class="fw-semibold">{{ money($o->amount) }}</td>
                     <td class="small">{{ label($o->payment_method) }}</td>
                     <td><x-status :value="$o->status" /></td>
